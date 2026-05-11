@@ -1,9 +1,7 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import mcdlogo from "./assets/mcdlogo.png";
 const YELLOW = "#FFC72C";
 const DARK = "#1a1a1a";
-
-const steps = ["location", "overall", "details", "comment", "contact", "done"];
 
 const detailCategories = [
   "La cordialidad del personal",
@@ -30,12 +28,12 @@ function RadioGroup({ options, value, onChange, name }) {
             alignItems: "center",
             gap: 14,
             cursor: "pointer",
-            padding: "12px 16px",
+            padding: "16px 16px",
             borderRadius: 12,
             background: value === opt ? "#FFF8E1" : "#f5f5f5",
             border: `2px solid ${value === opt ? YELLOW : "transparent"}`,
             transition: "all 0.2s",
-            fontFamily: "'Georgia', serif",
+            fontFamily: "sans-serif",
             fontSize: 16,
             color: DARK,
           }}
@@ -82,7 +80,7 @@ function RadioGroup({ options, value, onChange, name }) {
 
 function ProgressBar({ percent }) {
   return (
-    <div style={{ textAlign: "center", marginTop: 8 }}>
+    <div style={{ textAlign: "center", padding: "0 24px 4px" }}>
       <div
         style={{
           width: "100%",
@@ -103,18 +101,19 @@ function ProgressBar({ percent }) {
           }}
         />
       </div>
-      <span style={{ fontFamily: "'Georgia', serif", fontSize: 13, fontWeight: "bold", color: "#555" }}>
+      <span style={{ fontFamily: "sans-serif", fontSize: 13, fontWeight: "bold", color: "#999" }}>
         {percent}% Terminado
       </span>
     </div>
   );
 }
+
 function Logo() {
   return (
-    <div style={{ textAlign: "center", padding: "20px 0 10px" }}>
-      <img src={mcdlogo} alt="Logo McDonald's" width="120" />
+    <div style={{ textAlign: "center", padding: "20px 0 16px", borderBottom: "1px solid #f0f0f0", marginBottom: 8 }}>
+      <img src={mcdlogo} alt="McDonald's" style={{ width: 70, height: "auto" }} />
     </div>
-  )
+  );
 }
 function WordMeter({ text }) {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
@@ -122,25 +121,14 @@ function WordMeter({ text }) {
   const progress = Math.min((words / MIN_WORDS) * 100, 100);
   const isGreen = words >= MIN_WORDS;
 
-  const color = isGreen
-    ? "#4CAF50"
-    : progress > 60
-    ? "#FFC72C"
-    : "#e53935";
-
+  const color = isGreen ? "#4CAF50" : progress > 60 ? "#FFC72C" : "#e53935";
   const angle = -135 + (progress / 100) * 270;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, margin: "16px 0" }}>
       <div style={{ position: "relative", width: 100, height: 60 }}>
         <svg width="100" height="60" viewBox="0 0 100 60">
-          <path
-            d="M10 55 A40 40 0 1 1 90 55"
-            fill="none"
-            stroke="#e0e0e0"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
+          <path d="M10 55 A40 40 0 1 1 90 55" fill="none" stroke="#e0e0e0" strokeWidth="8" strokeLinecap="round" />
           <path
             d="M10 55 A40 40 0 1 1 90 55"
             fill="none"
@@ -156,7 +144,6 @@ function WordMeter({ text }) {
             position: "absolute",
             bottom: 8,
             left: "50%",
-            transform: "translateX(-50%)",
             transformOrigin: "bottom center",
             width: 3,
             height: 30,
@@ -167,15 +154,7 @@ function WordMeter({ text }) {
           }}
         />
       </div>
-      <span
-        style={{
-          fontFamily: "'Georgia', serif",
-          fontSize: 13,
-          color: color,
-          fontWeight: "bold",
-          transition: "color 0.3s",
-        }}
-      >
+      <span style={{ fontFamily: "sans-serif", fontSize: 13, color, fontWeight: "bold", transition: "color 0.3s" }}>
         {isGreen ? "✓ Suficiente" : `${words} / ${MIN_WORDS} palabras`}
       </span>
     </div>
@@ -189,25 +168,16 @@ export default function App() {
   const [details, setDetails] = useState({ 0: "", 1: "", 2: "" });
   const [comment, setComment] = useState("");
   const [contact, setContact] = useState({ nombre: "", apellido: "", email: "", emailConfirm: "" });
-  const [responses, setResponses] = useState([]);
   const [error, setError] = useState("");
 
   const stepPercents = [0, 8, 30, 76, 90, 100];
 
   function saveAndNext() {
     setError("");
-
-    if (step === 0) {
-      if (!location) { setError("Por favor seleccione una ubicación."); return; }
-    }
-    if (step === 1) {
-      if (!overall) { setError("Por favor seleccione una opción."); return; }
-    }
-    if (step === 2) {
-      if (!details[0] || !details[1] || !details[2]) {
-        setError("Por favor responda todas las categorías.");
-        return;
-      }
+    if (step === 0 && !location) { setError("Por favor seleccione una ubicación."); return; }
+    if (step === 1 && !overall) { setError("Por favor seleccione una opción."); return; }
+    if (step === 2 && (!details[0] || !details[1] || !details[2])) {
+      setError("Por favor responda todas las categorías."); return;
     }
     if (step === 3) {
       const words = comment.trim().split(/\s+/).filter(Boolean).length;
@@ -217,13 +187,11 @@ export default function App() {
       if (!contact.nombre) { setError("Por favor ingrese su nombre."); return; }
       if (!contact.email) { setError("Por favor ingrese su correo."); return; }
       if (contact.email !== contact.emailConfirm) { setError("Los correos no coinciden."); return; }
-
       const finalData = { location, overall, details, comment, contact };
       const saved = JSON.parse(localStorage.getItem("encuestas_cdp") || "[]");
       saved.push({ ...finalData, timestamp: new Date().toISOString() });
       localStorage.setItem("encuestas_cdp", JSON.stringify(saved));
     }
-
     setStep((s) => s + 1);
   }
 
@@ -232,29 +200,27 @@ export default function App() {
     margin: "0 auto",
     minHeight: "100vh",
     background: "white",
-    fontFamily: "'Georgia', serif",
-    position: "relative",
+    fontFamily: "sans-serif",
+    display: "flex",
+    flexDirection: "column",
   };
 
   const contentStyle = {
-    padding: "0 24px 100px",
+    padding: "0 24px 24px",
+    flex: 1,
   };
 
   const questionStyle = {
     fontSize: 17,
     color: DARK,
     lineHeight: 1.5,
-    margin: "20px 0 20px",
+    margin: "16px 0 20px",
     fontWeight: "normal",
+    textAlign: "center",
   };
 
   const btnStyle = {
-    position: "fixed",
-    bottom: 0,
-    left: "50%",
-    transform: "translateX(-50%)",
     width: "100%",
-    maxWidth: 440,
     background: YELLOW,
     color: DARK,
     border: "none",
@@ -263,7 +229,9 @@ export default function App() {
     fontWeight: "bold",
     cursor: "pointer",
     letterSpacing: 1,
-    zIndex: 100,
+    flexShrink: 0,
+    position: "sticky",
+    bottom: 0,
   };
 
   const inputStyle = {
@@ -272,7 +240,7 @@ export default function App() {
     border: "1.5px solid #ddd",
     borderRadius: 8,
     fontSize: 15,
-    fontFamily: "'Georgia', serif",
+    fontFamily: "sans-serif",
     marginTop: 4,
     boxSizing: "border-box",
     outline: "none",
@@ -288,6 +256,10 @@ export default function App() {
   return (
     <div style={containerStyle}>
       <Logo />
+
+      {/* Barra de progreso fija arriba, consistente en todos los pasos */}
+      {step < 5 && <ProgressBar percent={stepPercents[step]} />}
+
       <div style={contentStyle}>
 
         {/* STEP 0: Ubicación */}
@@ -318,19 +290,24 @@ export default function App() {
           </>
         )}
 
-        {/* STEP 2: Detalles */}
+        {/* STEP 2: Detalles por categoría */}
         {step === 2 && (
           <>
+            <p style={questionStyle}>
+              Califique los siguientes aspectos de su visita.
+            </p>
             {detailCategories.map((cat, i) => (
-              <div key={cat} style={{ marginBottom: 24 }}>
+              <div key={cat} style={{ marginBottom: 28 }}>
                 <p
                   style={{
-                    ...questionStyle,
-                    margin: "0 0 10px",
                     fontSize: 15,
                     fontWeight: "bold",
-                    background: i % 2 === 0 ? "#f9f9f9" : "white",
-                    padding: "8px 0",
+                    color: DARK,
+                    margin: "0 0 12px",
+                    padding: "10px 14px",
+                    background: "#f9f9f9",
+                    borderRadius: 8,
+                    borderLeft: `4px solid ${YELLOW}`,
                   }}
                 >
                   {cat}
@@ -360,11 +337,7 @@ export default function App() {
                 onChange={(e) => setComment(e.target.value)}
                 rows={5}
                 placeholder="Escriba aquí su comentario..."
-                style={{
-                  ...inputStyle,
-                  resize: "vertical",
-                  marginTop: 6,
-                }}
+                style={{ ...inputStyle, resize: "vertical", marginTop: 6 }}
               />
             </label>
           </>
@@ -421,7 +394,7 @@ export default function App() {
         {step === 5 && (
           <div style={{ textAlign: "center", padding: "40px 0" }}>
             <div style={{ fontSize: 64, marginBottom: 16 }}>🎉</div>
-            <h2 style={{ fontFamily: "'Georgia', serif", fontSize: 26, color: DARK, marginBottom: 12 }}>
+            <h2 style={{ fontFamily: "sans-serif", fontSize: 26, color: DARK, marginBottom: 12 }}>
               ¡Gracias por su opinión!
             </h2>
             <p style={{ color: "#555", fontSize: 16, lineHeight: 1.6 }}>
@@ -449,16 +422,9 @@ export default function App() {
             ⚠ {error}
           </p>
         )}
-
-        {/* Progress */}
-        {step < 5 && (
-          <div style={{ marginTop: 24 }}>
-            <ProgressBar percent={stepPercents[step]} />
-          </div>
-        )}
       </div>
 
-      {/* Botón */}
+      {/* Botón Siguiente */}
       {step < 5 && (
         <button style={btnStyle} onClick={saveAndNext}>
           {step === 4 ? "Finalizar" : "Siguiente"}
